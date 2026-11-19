@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achievement Forge — Email Verification</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --obsidian: #0b0a0a;
+      --surface: #141110;
+      --elevated: #1c1714;
+      --border: #3a2c1e;
+      --border-accent: #b1833b;
+      --bronze: #d98c2f;
+      --parchment: #e5d0b7;
+      --parchment-bright: #efe0d1;
+      --muted: #9b8a78;
+      --success: #5cb874;
+      --success-bg: #122116;
+      --amber-bg: #23190f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at top center, rgba(217, 140, 47, 0.14), transparent 55%),
+        var(--obsidian);
+      color: var(--parchment);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    .card-header {
+      background-color: var(--elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 24px 22px;
+      text-align: center;
+    }
+
+    .logo {
+      display: block;
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-accent);
+      background-color: var(--obsidian);
+      object-fit: cover;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      color: var(--bronze);
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      border: 1px solid var(--success);
+      background-color: var(--success-bg);
+      color: var(--success);
+    }
+
+    .pill--amber {
+      border-color: var(--bronze);
+      background-color: var(--amber-bg);
+      color: var(--bronze);
+    }
+
+    .card-body {
+      padding: 26px 24px 28px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      line-height: 1.25;
+      color: var(--parchment-bright);
+    }
+
+    .body-copy {
+      margin: 0 0 16px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--parchment);
+    }
+
+    .note-box {
+      margin: 0 0 22px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--elevated);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 6px;
+      border: 1px solid var(--bronze);
+      background-color: var(--elevated);
+      color: var(--parchment-bright);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      opacity: 0.88;
+    }
+
+    .footer-hint {
+      margin: 14px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="card-header">
+      <img
+        class="logo"
+        src="https://uvbtdbobnekcbbrwbegq.supabase.co/storage/v1/object/public/brand-assets/email-logo.png"
+        alt="Achievement Forge"
+        width="88"
+        height="88"
+      />
+      <div class="eyebrow">ACHIEVEMENT FORGE</div>
+      <div id="status-pill" class="pill">VERIFICATION READY</div>
+    </header>
+
+    <section class="card-body">
+      <h1 id="status-title">Email Confirmed!</h1>
+      <p id="status-body" class="body-copy">
+        Your email address is confirmed! Return to Achievement Forge and Sign In to continue forging your character.
+      </p>
+      <p id="status-note" class="note-box">
+        Verification links are valid for 24 hours and can only be used once. If Sign In says your email is still unconfirmed, tap Resend Email Confirmation Link on the Sign In screen.
+      </p>
+
+      <a class="btn" href="achievement-forge://">Open Achievement Forge</a>
+
+      <p class="footer-hint">
+        If the app does not open automatically, simply switch back to Achievement Forge on your device and tap Sign In.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      var queryParams = new URLSearchParams(window.location.search.replace(/^\?/, ''));
+
+      function getParam(name) {
+        return hashParams.get(name) || queryParams.get(name);
+      }
+
+      var hasError = Boolean(getParam('error') || getParam('error_code'));
+      var authType = getParam('type');
+      var hasSuccess = Boolean(
+        getParam('access_token') ||
+        getParam('code') ||
+        authType === 'signup' ||
+        authType === 'email'
+      );
+
+      if (window.history && window.history.replaceState && (window.location.hash || window.location.search)) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+
+      var pill = document.getElementById('status-pill');
+      var title = document.getElementById('status-title');
+      var body = document.getElementById('status-body');
+      var note = document.getElementById('status-note');
+
+      if (!pill || !title || !body || !note) {
+        return;
+      }
+
+      if (hasError) {
+        pill.className = 'pill pill--amber';
+        pill.textContent = 'ALREADY CONFIRMED OR EXPIRED';
+        title.textContent = 'Email Already Confirmed — Or Link Expired';
+        body.textContent = 'Email already confirmed! Return to Achievement Forge and Sign In. If you already clicked this link earlier, your account is ready to use.';
+        note.textContent = 'Verification links are valid for 24 hours and work only once. If Sign In still says your email is not confirmed, open Achievement Forge and tap "Resend Email Confirmation Link" on the Sign In screen for a fresh 24-hour link.';
+      } else if (authType === 'recovery') {
+        pill.className = 'pill pill--amber';
+        pill.textContent = 'PASSWORD RECOVERY';
+        title.textContent = 'Recovery Link Verified';
+        body.textContent = 'Return to Achievement Forge to continue accessing your account.';
+        note.textContent = 'Recovery links are single-use and valid for 24 hours.';
+      } else if (hasSuccess) {
+        pill.className = 'pill';
+        pill.textContent = 'EMAIL CONFIRMED';
+        title.textContent = 'Email Confirmed!';
+        body.textContent = 'Your email address has been verified! Return to Achievement Forge and Sign In to start your adventure.';
+        note.textContent = 'You can safely close this browser tab now.';
+      }
+    })();
+  </script>
+</body>
+</html>
