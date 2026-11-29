@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Achievement Forge — Email Verification</title>
+  <title>Achievement Forge | Account Portal</title>
   <style>
     :root {
       color-scheme: dark;
@@ -19,6 +19,9 @@
       --success: #5cb874;
       --success-bg: #122116;
       --amber-bg: #23190f;
+      --danger: #d0321d;
+      --danger-bg: #1b0d0b;
+      --danger-text: #f2b8b0;
     }
 
     * {
@@ -95,6 +98,12 @@
       color: var(--bronze);
     }
 
+    .pill--danger {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
     .card-body {
       padding: 26px 24px 28px;
       text-align: center;
@@ -126,6 +135,96 @@
       color: var(--muted);
     }
 
+    .recovery-form {
+      display: none;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .recovery-form.is-visible {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: #c88a3b;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background-color: var(--obsidian);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px 2px 12px;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--bronze);
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 42px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--parchment-bright);
+      font-size: 15px;
+    }
+
+    .toggle-btn {
+      flex-shrink: 0;
+      border: 0;
+      background: transparent;
+      color: var(--bronze);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .rules-list {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--elevated);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .rule-item.is-met {
+      color: var(--success);
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--danger);
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .error-banner.is-visible {
+      display: block;
+    }
+
     .btn {
       display: inline-block;
       width: 100%;
@@ -140,10 +239,20 @@
       letter-spacing: 1.1px;
       text-transform: uppercase;
       text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn:active {
       opacity: 0.88;
+    }
+
+    .is-hidden {
+      display: none;
     }
 
     .footer-hint {
@@ -151,6 +260,33 @@
       font-size: 12px;
       line-height: 1.5;
       color: var(--muted);
+    }
+
+    .legal-links {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .legal-links a {
+      color: var(--bronze);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .legal-links a:hover {
+      text-decoration: underline;
+    }
+
+    .copyright {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #78695a;
     }
   </style>
 </head>
@@ -177,16 +313,67 @@
         Verification links are valid for 24 hours and can only be used once. If Sign In says your email is still unconfirmed, tap Resend Email Confirmation Link on the Sign In screen.
       </p>
 
-      <a class="btn" href="achievement-forge://">Open Achievement Forge</a>
+      <form id="recovery-form" class="recovery-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="new-password">New Password</label>
+          <div class="input-wrap">
+            <input
+              id="new-password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Min 8 chars, capital letter & number"
+              required
+            />
+            <button type="button" class="toggle-btn" data-toggle="new-password">Show</button>
+          </div>
+        </div>
 
-      <p class="footer-hint">
-        If the app does not open automatically, simply switch back to Achievement Forge on your device and tap Sign In.
+        <div class="rules-list">
+          <div id="rule-length" class="rule-item">• At least 8 characters</div>
+          <div id="rule-upper" class="rule-item">• Contains at least one capital letter</div>
+          <div id="rule-letter" class="rule-item">• Contains at least one letter</div>
+          <div id="rule-number" class="rule-item">• Contains at least one number</div>
+          <div id="rule-common" class="rule-item">• Avoids common or sequential passwords</div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="confirm-password">Confirm New Password</label>
+          <div class="input-wrap">
+            <input
+              id="confirm-password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Repeat new password"
+              required
+            />
+            <button type="button" class="toggle-btn" data-toggle="confirm-password">Show</button>
+          </div>
+        </div>
+
+        <div id="recovery-error" class="error-banner"></div>
+        <button id="recovery-submit" type="submit" class="btn">Update Password</button>
+      </form>
+
+      <a id="open-app-btn" class="btn" href="achievement-forge://">Open Achievement Forge</a>
+
+      <p id="footer-hint" class="footer-hint">
+        If the app does not open automatically, switch back to Achievement Forge on your device and tap Sign In.
       </p>
+
+      <nav class="legal-links" aria-label="Legal and Account Resources">
+        <a href="./privacy/">Privacy Policy</a>
+        <a href="./terms/">Terms of Service</a>
+        <a href="./delete-account/">Delete Account</a>
+      </nav>
+      <div class="copyright">©2014 - 2026 JOLUA</div>
     </section>
   </main>
 
   <script>
     (function () {
+      var SUPABASE_URL = 'https://uvbtdbobnekcbbrwbegq.supabase.co';
+      var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_66jxHV1PqNAe6jyVFAevGg_kSdqWCau';
+
       var hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       var queryParams = new URLSearchParams(window.location.search.replace(/^\?/, ''));
 
@@ -195,9 +382,12 @@
       }
 
       var hasError = Boolean(getParam('error') || getParam('error_code'));
+      var errorDescription = getParam('error_description') || '';
       var authType = getParam('type');
+      var recoveryAccessToken = getParam('access_token') || '';
+      var recoveryTokenHash = getParam('token_hash') || '';
       var hasSuccess = Boolean(
-        getParam('access_token') ||
+        recoveryAccessToken ||
         getParam('code') ||
         authType === 'signup' ||
         authType === 'email'
@@ -211,6 +401,9 @@
       var title = document.getElementById('status-title');
       var body = document.getElementById('status-body');
       var note = document.getElementById('status-note');
+      var recoveryForm = document.getElementById('recovery-form');
+      var openAppBtn = document.getElementById('open-app-btn');
+      var footerHint = document.getElementById('footer-hint');
 
       if (!pill || !title || !body || !note) {
         return;
@@ -218,22 +411,236 @@
 
       if (hasError) {
         pill.className = 'pill pill--amber';
-        pill.textContent = 'ALREADY CONFIRMED OR EXPIRED';
-        title.textContent = 'Email Already Confirmed — Or Link Expired';
-        body.textContent = 'Email already confirmed! Return to Achievement Forge and Sign In. If you already clicked this link earlier, your account is ready to use.';
-        note.textContent = 'Verification links are valid for 24 hours and work only once. If Sign In still says your email is not confirmed, open Achievement Forge and tap "Resend Email Confirmation Link" on the Sign In screen for a fresh 24-hour link.';
-      } else if (authType === 'recovery') {
+        pill.textContent = 'LINK EXPIRED OR USED';
+        title.textContent = 'Already Used, or Link Expired';
+        body.textContent = errorDescription
+          ? errorDescription
+          : 'This verification or recovery link has already been used or has expired.';
+        note.textContent = 'Confirmation and reset links are single-use and valid for 24 hours. Open Achievement Forge to request a fresh link if needed.';
+        return;
+      }
+
+      if (authType === 'recovery' && (recoveryAccessToken || recoveryTokenHash)) {
+        pill.className = 'pill pill--amber';
+        pill.textContent = 'PASSWORD RECOVERY';
+        title.textContent = 'Choose a New Password';
+        body.textContent = 'Set a strong new password for your Achievement Forge account below.';
+        note.classList.add('is-hidden');
+        if (recoveryForm) {
+          recoveryForm.classList.add('is-visible');
+        }
+        if (openAppBtn) {
+          openAppBtn.classList.add('is-hidden');
+        }
+        if (footerHint) {
+          footerHint.textContent = 'Recovery links are single-use and expire automatically.';
+        }
+        initRecoveryForm();
+        return;
+      }
+
+      if (authType === 'recovery') {
         pill.className = 'pill pill--amber';
         pill.textContent = 'PASSWORD RECOVERY';
         title.textContent = 'Recovery Link Verified';
-        body.textContent = 'Return to Achievement Forge to continue accessing your account.';
+        body.textContent = 'Return to Achievement Forge to sign in with your updated password, or request a fresh reset link from the Sign In screen.';
         note.textContent = 'Recovery links are single-use and valid for 24 hours.';
-      } else if (hasSuccess) {
+        return;
+      }
+
+      if (hasSuccess) {
         pill.className = 'pill';
         pill.textContent = 'EMAIL CONFIRMED';
         title.textContent = 'Email Confirmed!';
         body.textContent = 'Your email address has been verified! Return to Achievement Forge and Sign In to start your adventure.';
         note.textContent = 'You can safely close this browser tab now.';
+      }
+
+      function isWeakPassword(pw) {
+        var banned = {
+          password: true, passwort: true, pass: true, parola: true,
+          qwerty: true, asdf: true, asdfgh: true, zxcvbn: true,
+          admin: true, administrator: true, welcome: true, letmein: true,
+          iloveyou: true, monkey: true, dragon: true, football: true,
+          baseball: true, sunshine: true, princess: true, shadow: true,
+          master: true, changeme: true, abc: true, abcd: true, abcdef: true,
+          test: true, testing: true, user: true, guest: true, login: true,
+          forge: true, achievement: true, achievementforge: true
+        };
+        var lower = pw.toLowerCase();
+        var rawAlpha = lower.replace(/[^a-z]/g, '');
+        if (rawAlpha && banned[rawAlpha]) return true;
+        var key;
+        for (key in banned) {
+          if (key.length >= 6 && rawAlpha.indexOf(key) !== -1) return true;
+        }
+        var sequences = [
+          '01234', '12345', '23456', '34567', '45678', '56789',
+          '98765', '87654', '76543', '65432', '54321', '43210',
+          'abcdef', 'qwerty', 'asdfgh', 'zxcvbn'
+        ];
+        for (var i = 0; i < sequences.length; i++) {
+          if (lower.indexOf(sequences[i]) !== -1) return true;
+        }
+        if (/(.)\1{3,}/.test(lower)) return true;
+        return false;
+      }
+
+      function validatePw(pw) {
+        var minLength = pw.length >= 8;
+        var hasUppercase = /[A-Z]/.test(pw);
+        var hasLetter = /[A-Za-z]/.test(pw);
+        var hasNumber = /[0-9]/.test(pw);
+        var notCommon = pw.length > 0 && !isWeakPassword(pw);
+        return {
+          valid: minLength && hasUppercase && hasLetter && hasNumber && notCommon,
+          checks: {
+            minLength: minLength,
+            hasUppercase: hasUppercase,
+            hasLetter: hasLetter,
+            hasNumber: hasNumber,
+            notCommon: notCommon
+          }
+        };
+      }
+
+      function initRecoveryForm() {
+        var newPwInput = document.getElementById('new-password');
+        var confirmPwInput = document.getElementById('confirm-password');
+        var errorEl = document.getElementById('recovery-error');
+        var submitBtn = document.getElementById('recovery-submit');
+
+        var ruleEls = {
+          minLength: { el: document.getElementById('rule-length'), label: 'At least 8 characters' },
+          hasUppercase: { el: document.getElementById('rule-upper'), label: 'Contains at least one capital letter' },
+          hasLetter: { el: document.getElementById('rule-letter'), label: 'Contains at least one letter' },
+          hasNumber: { el: document.getElementById('rule-number'), label: 'Contains at least one number' },
+          notCommon: { el: document.getElementById('rule-common'), label: 'Avoids common or sequential passwords' }
+        };
+
+        function refreshChecklist() {
+          var val = newPwInput ? newPwInput.value : '';
+          var res = validatePw(val);
+          var key;
+          for (key in ruleEls) {
+            var item = ruleEls[key];
+            if (!item.el) continue;
+            var met = Boolean(res.checks[key]);
+            item.el.className = met ? 'rule-item is-met' : 'rule-item';
+            item.el.textContent = (met ? '✓ ' : '• ') + item.label;
+          }
+          return res;
+        }
+
+        if (newPwInput) {
+          newPwInput.addEventListener('input', refreshChecklist);
+        }
+
+        var toggles = document.querySelectorAll('[data-toggle]');
+        for (var i = 0; i < toggles.length; i++) {
+          toggles[i].addEventListener('click', function (ev) {
+            var btn = ev.currentTarget;
+            var targetId = btn.getAttribute('data-toggle');
+            var input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            var isPassword = input.type === 'password';
+            input.type = isPassword ? 'text' : 'password';
+            btn.textContent = isPassword ? 'Hide' : 'Show';
+          });
+        }
+
+        function showError(msg) {
+          if (!errorEl) return;
+          errorEl.textContent = msg;
+          errorEl.classList.add('is-visible');
+        }
+
+        function clearError() {
+          if (!errorEl) return;
+          errorEl.textContent = '';
+          errorEl.classList.remove('is-visible');
+        }
+
+        if (!recoveryForm) return;
+        recoveryForm.addEventListener('submit', async function (ev) {
+          ev.preventDefault();
+          clearError();
+
+          var pw = newPwInput ? newPwInput.value : '';
+          var confirmPw = confirmPwInput ? confirmPwInput.value : '';
+          var check = refreshChecklist();
+
+          if (!check.valid) {
+            showError('Please satisfy all five password requirements above.');
+            return;
+          }
+          if (pw !== confirmPw) {
+            showError('Passwords do not match.');
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Updating Password...';
+          }
+
+          try {
+            var bearer = recoveryAccessToken;
+
+            if (!bearer && recoveryTokenHash) {
+              var verifyResp = await fetch(SUPABASE_URL + '/auth/v1/verify', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  apikey: SUPABASE_PUBLISHABLE_KEY
+                },
+                body: JSON.stringify({
+                  token_hash: recoveryTokenHash,
+                  type: 'recovery'
+                })
+              });
+              var verifyData = await verifyResp.json().catch(function () { return {}; });
+              if (!verifyResp.ok || !verifyData.access_token) {
+                throw new Error(verifyData.error_description || verifyData.msg || 'Recovery link expired or already used.');
+              }
+              bearer = verifyData.access_token;
+            }
+
+            var updateResp = await fetch(SUPABASE_URL + '/auth/v1/user', {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                apikey: SUPABASE_PUBLISHABLE_KEY,
+                Authorization: 'Bearer ' + bearer
+              },
+              body: JSON.stringify({ password: pw })
+            });
+            var updateData = await updateResp.json().catch(function () { return {}; });
+            if (!updateResp.ok) {
+              throw new Error(updateData.msg || updateData.error_description || updateData.message || 'Unable to update password.');
+            }
+
+            recoveryForm.classList.remove('is-visible');
+            pill.className = 'pill';
+            pill.textContent = 'PASSWORD UPDATED';
+            title.textContent = 'Password Reset Complete!';
+            body.textContent = 'Your password has been updated. Return to Achievement Forge and sign in with your new password.';
+            note.textContent = 'For your security, this recovery link cannot be reused.';
+            note.classList.remove('is-hidden');
+            if (openAppBtn) {
+              openAppBtn.classList.remove('is-hidden');
+            }
+            if (footerHint) {
+              footerHint.textContent = 'You can now open Achievement Forge and sign in.';
+            }
+          } catch (err) {
+            showError(err && err.message ? err.message : 'Unable to reset password. Request a new link from the app.');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Update Password';
+            }
+          }
+        });
       }
     })();
   </script>
